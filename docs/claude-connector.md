@@ -62,6 +62,19 @@ The connector comes back on with the same link after VoiceStudio restarts.
 you set in Settings. Each render also stays in VoiceStudio's history; if the
 upload fails, the error names its `audio_id`.
 
+### Directing a line
+
+Both `generate_speech_to_drive` and `generate_speech` take:
+
+| Argument | Effect |
+|---|---|
+| `emotion` | How to say this line, in up to 200 characters, such as `terrified, trembling voice`. The voice stays the same. VoxCPM2, CosyVoice 3 and IndexTTS2 follow it; other engines ignore it. |
+| `engine` | Engine id for this call, such as `voxcpm2`. Omitted, the engine active in VoiceStudio is used. Install the engine and render once in the app first: its first use downloads the model. |
+| `seed` | Another take of the same voice. Change it to vary the delivery, repeat it to reproduce a take. `generate_speech_to_drive` returns the seed it used. |
+
+Use `emotion`, not `instruct`, on a voice made in Voice Design: there a new
+`instruct` asks for a different voice.
+
 Prefer `generate_speech_to_drive` from claude.ai: `generate_speech` returns the
 whole WAV as base64, which is large for a chat.
 

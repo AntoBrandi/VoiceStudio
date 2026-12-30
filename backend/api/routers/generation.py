@@ -1931,6 +1931,10 @@ async def generate_speech(
     emotion: Optional[str] = Form(None, max_length=200),
     profile_id: Optional[str] = Form(None),
     seed: Optional[int] = Form(None),
+    # Another take of the *same* voice: seeds the sampling after the profile is
+    # resolved. A different ``seed`` on a design profile asks for a new voice
+    # (_design_request_diverges), so it cannot be used for retakes.
+    take_seed: Optional[int] = Form(None, ge=0, le=2**32 - 1),
     effect_preset: str = Form("broadcast"),
     wav_bits: Literal["16", "24", "32"] = Form("16"),
     engine: Optional[str] = Form(None),
@@ -2349,7 +2353,10 @@ async def generate_speech(
     # pinned one) so the take is reproducible and we can hand it back via the
     # X-Seed header for the "keep this seed" control. An explicit request seed
     # or a profile's stored seed still wins — used_seed is only filled when it
-    # is still None here, never overwritten.
+    # is still None here, never overwritten. ``take_seed`` is the exception: it
+    # re-rolls the delivery, and by now it can no longer change the voice.
+    if take_seed is not None:
+        used_seed = take_seed
     if used_seed is None:
         used_seed = random.randint(0, 2**31 - 1)
 

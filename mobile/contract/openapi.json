@@ -1413,6 +1413,19 @@
       ],
       "title": "T Shift"
      },
+     "take_seed": {
+      "anyOf": [
+       {
+        "maximum": 4294967295.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Take Seed"
+     },
      "text": {
       "title": "Text",
       "type": "string"

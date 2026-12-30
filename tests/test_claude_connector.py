@@ -343,6 +343,7 @@ def speech_server(monkeypatch):
         generated.append(dict(form))
         return Response(_wav_bytes(), media_type="audio/wav", headers={
             "X-Audio-Id": "abc123", "X-Gen-Time": "1.5", "X-Audio-Duration": "0.1",
+            "X-Seed": "2147483647",
         })
 
     monkeypatch.delenv("OMNIVOICE_API_URL", raising=False)
@@ -379,6 +380,33 @@ def test_generate_speech_to_drive_renders_then_uploads(speech_server, monkeypatc
     assert uploads == [(_wav_bytes(), "EP-012", "03_hook.wav", False)]
     assert generated[0]["text"] == "Hello lab" and generated[0]["num_step"] == "32"
     assert "wav_base64" not in result
+
+
+def test_emotion_engine_and_seed_reach_the_backend(speech_server, monkeypatch):
+    server, generated = speech_server
+    monkeypatch.setattr(drive_upload, "require_ready", lambda: ("GDrive:Studio", "rclone"))
+
+    async def fake_upload(local, episode, filename, *, overwrite=False):
+        return {"drive_path": f"GDrive:Studio/{episode}/{filename}"}
+
+    monkeypatch.setattr(drive_upload, "upload", fake_upload)
+    direction = {"emotion": " terrified, trembling ", "engine": "voxcpm2", "seed": 0}
+    result = json.loads(_text(asyncio.run(server.call_tool("generate_speech_to_drive", {
+        "text": "Hi", "episode": "EP-1", "filename": "a", "profile_id": "v", **direction,
+    }))))
+    asyncio.run(server.call_tool("generate_speech", {"text": "Hi", "profile_id": "v", **direction}))
+    for form in generated:
+        assert form["emotion"] == "terrified, trembling" and form["engine"] == "voxcpm2"
+        # Never ``seed``: on a design profile that asks for a different voice.
+        assert form["take_seed"] == "0" and "seed" not in form and "instruct" not in form
+    assert len(generated) == 2
+    assert result["seed"] == 2147483647
+
+
+def test_plain_calls_send_no_direction_fields(speech_server):
+    server, generated = speech_server
+    asyncio.run(server.call_tool("generate_speech", {"text": "Hi"}))
+    assert not {"emotion", "engine", "take_seed", "seed"} & set(generated[0])
 
 
 def test_generate_speech_to_drive_checks_drive_before_rendering(speech_server, monkeypatch):

@@ -10,11 +10,11 @@ start once VoiceStudio is open.
 
 | Tool | What it does |
 |---|---|
-| `generate_speech` | Turns text into WAV by default, using the agent-bound voice unless `profile_id` is supplied. An omitted `language` uses the profile language; explicit `Auto` overrides it. In `files` or `both` mode, `format="opus"` or `"ogg"` provides Ogg/Opus at both `audio_url` and `output_path`; ffmpeg must be installed. |
+| `generate_speech` | Turns text into WAV by default, using the agent-bound voice unless `profile_id` is supplied. An omitted `language` uses the profile language; explicit `Auto` overrides it. In `files` or `both` mode, `format="opus"` or `"ogg"` provides Ogg/Opus at both `audio_url` and `output_path`; ffmpeg must be installed. `emotion`, `engine` and `seed` [direct the line](claude-connector.md#directing-a-line) without changing the voice. |
 | `clone_voice` | reference audio (base64, or a `ref_audio_path` under the base path) → new voice profile. Returns a `profile_id` for use with `generate_speech`. |
 | `describe_voice` | Maps free text to design attributes (gender, age, pitch, style, accent) and reports words it could not map, without saving anything. |
 | `design_voice` | Creates a **design** profile from a matching description and returns its `profile_id` for `generate_speech`. Its stable, fixed-seed identity sample renders while saving, or on first use if the engine is not ready. Descriptions mapping to no attribute are refused. |
-| `generate_speech_to_drive` | Renders a line and uploads it with rclone to `<Drive root>/<episode>/<filename>`, returning only metadata. The Drive root is set in Settings; see [Claude connector](claude-connector.md). |
+| `generate_speech_to_drive` | Renders a line and uploads it with rclone to `<Drive root>/<episode>/<filename>`, returning only metadata. Takes the same `emotion`, `engine` and `seed`. The Drive root is set in Settings; see [Claude connector](claude-connector.md). |
 | `list_drive_audio` | Lists episode folders, or the files in one episode, under the Drive root. |
 | `transcribe` | audio (base64, or an `audio_path` under the base path) → text (646 languages). |
 | `list_voices` / `list_personalities` / `list_languages` | enumerate what's available. |

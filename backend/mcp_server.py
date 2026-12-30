@@ -565,6 +565,14 @@ def _maybe_number(value):
         return value
 
 
+def _maybe_int(value) -> int | None:
+    """A response-header integer (exact, unlike ``_maybe_number``), or None."""
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
 async def _speech_result(
     audio_id: str, gen_time, duration, raw: bytes, api_base: str, format: str = "wav"
 ) -> dict:
@@ -937,8 +945,15 @@ def create_mcp_server(app=None):
         instruct: str | None,
         speed: float,
         steps: int,
+        emotion: str | None = None,
+        engine: str | None = None,
+        seed: int | None = None,
     ):
         """One /generate call with this client's voice binding applied.
+
+        ``seed`` goes out as ``take_seed``: on a design profile the backend
+        reads a new ``seed`` as a request for a different voice, and an agent
+        asking for another take means the same voice.
 
         Returns ``(response, audio_id, gen_time, duration, profile_id)``.
         """
@@ -964,6 +979,12 @@ def create_mcp_server(app=None):
             form["profile_id"] = profile_id
         if instruct:
             form["instruct"] = instruct
+        if emotion and emotion.strip():
+            form["emotion"] = emotion.strip()
+        if engine and engine.strip():
+            form["engine"] = engine.strip()
+        if seed is not None:
+            form["take_seed"] = str(seed)
 
         r = await _api_post_form(
             "/generate", data=form, timeout=_post_timeout_s("generate", text)
@@ -983,6 +1004,9 @@ def create_mcp_server(app=None):
         speed: float = 1.0,
         steps: int = 16,
         format: str = "wav",
+        emotion: str | None = None,
+        engine: str | None = None,
+        seed: int | None = None,
     ) -> str:
         """Generate speech audio from text.
 
@@ -994,10 +1018,19 @@ def create_mcp_server(app=None):
             profile_id: ID of a saved voice profile to clone. Omit to use this
                 agent's bound voice (Settings → MCP), else the default voice.
             instruct: Style instruction (e.g. 'whisper', 'excited', 'narrator').
+                On a saved design voice this creates a different voice; use
+                ``emotion`` to direct how the saved voice says the line.
             speed: Speech speed multiplier (0.5–2.0, default 1.0).
             steps: Diffusion steps (8=fast/draft, 16=balanced, 32=quality).
             format: File and URL format: wav (default), ogg or opus. Both
                 ogg and opus carry Opus in Ogg; requires files/both mode and ffmpeg.
+            emotion: How to deliver this line, in a few words (e.g. 'scared,
+                then relieved'); the voice stays the same. Honoured by voxcpm2,
+                cosyvoice and indextts2; other engines ignore it.
+            engine: TTS engine id for this call (e.g. 'voxcpm2'). Omit to use
+                the engine active in VoiceStudio.
+            seed: Another take of the same voice: change it to vary the
+                delivery, repeat it to reproduce a take.
 
         Returns:
             JSON with audio_id, generation_time_s, audio_duration_s and the
@@ -1015,7 +1048,7 @@ def create_mcp_server(app=None):
             if not await asyncio.to_thread(find_ffmpeg):
                 raise RuntimeError("Ogg/Opus file output requires local ffmpeg; install it or set FFMPEG_PATH")
         r, audio_id, gen_time, duration, _ = await _render(
-            text, language, profile_id, instruct, speed, steps
+            text, language, profile_id, instruct, speed, steps, emotion, engine, seed
         )
         if format != "wav":
             if not _SAFE_AUDIO_ID.fullmatch(audio_id):
@@ -1043,6 +1076,9 @@ def create_mcp_server(app=None):
         steps: int = 32,
         format: str = "wav",
         overwrite: bool = False,
+        emotion: str | None = None,
+        engine: str | None = None,
+        seed: int | None = None,
     ) -> str:
         """Generate speech and save it straight into the user's Drive folder.
 
@@ -1061,17 +1097,27 @@ def create_mcp_server(app=None):
             profile_id: Saved voice profile (see list_voices). Omit to use
                 the voice bound to this agent in Settings → MCP.
             language: ISO language code or "Auto"; omit for the voice's own.
-            instruct: Style instruction (e.g. 'excited', 'whisper').
+            instruct: Style instruction (e.g. 'excited', 'whisper'). On a
+                saved design voice this creates a different voice; use
+                ``emotion`` to direct how the saved voice says the line.
             speed: Speech speed multiplier (0.5–2.0).
             steps: Diffusion steps (8 draft, 16 balanced, 32 quality; default 32).
             format: wav (default), ogg or opus (Opus in Ogg).
             overwrite: Replace an existing file with the same name. Without
                 it, an existing file is an error, so retries never clobber a
                 take the user kept.
+            emotion: How to deliver this line, in a few words (e.g. 'scared,
+                then relieved'); the voice stays the same. Honoured by voxcpm2,
+                cosyvoice and indextts2; other engines ignore it.
+            engine: TTS engine id for this call (e.g. 'voxcpm2'). Omit to use
+                the engine active in VoiceStudio.
+            seed: Another take of the same voice: change it to vary the
+                delivery, repeat it to reproduce a take.
 
         Returns:
             JSON with drive_path, episode, filename, format, size_bytes,
-            audio_duration_s, generation_time_s, audio_id and profile_id.
+            audio_duration_s, generation_time_s, audio_id, profile_id and
+            the seed used.
         """
         from services import drive_upload
 
@@ -1090,7 +1136,7 @@ def create_mcp_server(app=None):
         drive_upload.require_ready()
 
         r, audio_id, gen_time, duration, used_profile = await _render(
-            text, language, profile_id, instruct, speed, steps
+            text, language, profile_id, instruct, speed, steps, emotion, engine, seed
         )
         raw = r.content
         if format != "wav":
@@ -1118,6 +1164,7 @@ def create_mcp_server(app=None):
             "generation_time_s": gen_time,
             "audio_id": audio_id,
             "profile_id": used_profile,
+            "seed": _maybe_int(r.headers.get("X-Seed")),
         })
         return json.dumps(result)
 
