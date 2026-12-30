@@ -4307,5 +4307,32 @@
     "unavailable": "Automatic reports are unavailable or disabled for this app.",
     "managed": "Manage this choice in the desktop app connected to this browser.",
     "save_failed": "Could not save this choice. Please try again."
+  },
+  "connector": {
+    "title": "Claude connector",
+    "enable_title": "Connect Claude on the web",
+    "enable_help": "Lets Claude on claude.ai use VoiceStudio's voice tools while this computer is on. Only the MCP tools are published, behind a secret link, through Tailscale Funnel.",
+    "enable": "Turn on",
+    "disable": "Turn off",
+    "retry": "Retry",
+    "working": "Working…",
+    "live": "Live",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "rotate": "New secret link",
+    "rotated": "New link created. Replace the old one in claude.ai.",
+    "url_hint": "In claude.ai, open Settings → Connectors → Add custom connector and paste this link. Anyone with the link can use your voices; create a new link if it leaks.",
+    "tailscale_needed": "Needs Tailscale running and signed in, with Funnel allowed for this machine.",
+    "tailscale_install": "Install Tailscale",
+    "open_approval": "Open Tailscale approval",
+    "no_public_url": "Running locally, but there is no public link yet.",
+    "drive_title": "Drive folder for audio",
+    "drive_help": "Claude saves generated audio here, one folder per episode. Enter an rclone remote and folder, e.g. GDrive:Folder/Audio.",
+    "drive_from_env": "Set by OMNIVOICE_DRIVE_ROOT.",
+    "drive_save": "Save",
+    "drive_saved": "Drive folder saved",
+    "drive_check": "Test",
+    "drive_check_ok": "Drive folder reachable ({{count}} episode folders)",
+    "rclone_missing": "rclone was not found. Install it and run rclone config to add your Drive."
   }
 }

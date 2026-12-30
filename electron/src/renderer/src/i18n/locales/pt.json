@@ -4309,5 +4309,32 @@
     "unavailable": "Os relatórios automáticos estão indisponíveis ou desativados neste aplicativo.",
     "managed": "Gerencie esta opção no aplicativo de computador conectado a este navegador.",
     "save_failed": "Não foi possível salvar esta opção. Tente novamente."
+  },
+  "connector": {
+    "title": "Conector do Claude",
+    "enable_title": "Conectar o Claude na web",
+    "enable_help": "Permite que o Claude no claude.ai use as ferramentas de voz do VoiceStudio enquanto este computador estiver ligado. Só as ferramentas MCP são publicadas, atrás de um link secreto, via Tailscale Funnel.",
+    "enable": "Ativar",
+    "disable": "Desativar",
+    "retry": "Tentar novamente",
+    "working": "Processando…",
+    "live": "Ativo",
+    "copy": "Copiar link",
+    "copied": "Link copiado",
+    "rotate": "Novo link secreto",
+    "rotated": "Novo link criado. Substitua o antigo no claude.ai.",
+    "url_hint": "No claude.ai, abra Configurações → Conectores → Adicionar conector personalizado e cole este link. Qualquer pessoa com o link pode usar suas vozes; crie um novo link se ele vazar.",
+    "tailscale_needed": "Requer o Tailscale em execução e conectado, com o Funnel permitido para este computador.",
+    "tailscale_install": "Instalar Tailscale",
+    "open_approval": "Abrir aprovação do Tailscale",
+    "no_public_url": "Rodando localmente, mas ainda não há link público.",
+    "drive_title": "Pasta do Drive para áudio",
+    "drive_help": "O Claude salva aqui o áudio gerado, uma pasta por episódio. Informe um remote do rclone e uma pasta, ex.: GDrive:Folder/Audio.",
+    "drive_from_env": "Definida por OMNIVOICE_DRIVE_ROOT.",
+    "drive_save": "Salvar",
+    "drive_saved": "Pasta do Drive salva",
+    "drive_check": "Testar",
+    "drive_check_ok": "Pasta do Drive acessível ({{count}} pastas de episódios)",
+    "rclone_missing": "rclone não encontrado. Instale-o e execute rclone config para adicionar seu Drive."
   }
 }

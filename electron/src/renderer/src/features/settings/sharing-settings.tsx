@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { getBridge } from '@/components/bridge';
 import { apiJson, describeError } from '@/lib/api/client';
 import { SettingsRow, SettingsSection } from './settings-layout';
+import { ClaudeConnectorSettings } from './claude-connector-settings';
 import { McpBindingsSettings } from './mcp-bindings-settings';
 import { RemoteBackendSettings } from './remote-backend-settings';
 import { SharingPorts } from './sharing-ports';
@@ -450,6 +451,7 @@ export function SharingSettings() {
           </p>
         )}
       </SettingsSection>
+      <ClaudeConnectorSettings />
       <McpBindingsSettings />
     </>
   );

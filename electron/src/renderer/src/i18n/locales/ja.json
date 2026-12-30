@@ -4307,5 +4307,32 @@
     "unavailable": "このアプリでは自動報告を利用できないか、無効になっています。",
     "managed": "このブラウザに接続されたデスクトップアプリで設定してください。",
     "save_failed": "この選択を保存できませんでした。もう一度お試しください。"
+  },
+  "connector": {
+    "title": "Claude コネクタ",
+    "enable_title": "Web 版 Claude を接続",
+    "enable_help": "このコンピューターの電源が入っている間、claude.ai の Claude が VoiceStudio の音声ツールを使えるようにします。公開されるのは MCP ツールだけで、秘密のリンクの背後に Tailscale Funnel 経由で公開されます。",
+    "enable": "オンにする",
+    "disable": "オフにする",
+    "retry": "再試行",
+    "working": "処理中…",
+    "live": "稼働中",
+    "copy": "リンクをコピー",
+    "copied": "リンクをコピーしました",
+    "rotate": "新しい秘密のリンク",
+    "rotated": "新しいリンクを作成しました。claude.ai の古いリンクを置き換えてください。",
+    "url_hint": "claude.ai で 設定 → コネクタ → カスタムコネクタを追加 を開き、このリンクを貼り付けます。リンクを知っている人は誰でもあなたの声を使えます。漏れた場合は新しいリンクを作成してください。",
+    "tailscale_needed": "Tailscale が起動してサインイン済みで、このマシンで Funnel が許可されている必要があります。",
+    "tailscale_install": "Tailscale をインストール",
+    "open_approval": "Tailscale の承認を開く",
+    "no_public_url": "ローカルで動作中ですが、公開リンクはまだありません。",
+    "drive_title": "音声用の Drive フォルダー",
+    "drive_help": "Claude は生成した音声をここにエピソードごとのフォルダーで保存します。rclone のリモートとフォルダーを入力してください（例: GDrive:Folder/Audio）。",
+    "drive_from_env": "OMNIVOICE_DRIVE_ROOT で設定されています。",
+    "drive_save": "保存",
+    "drive_saved": "Drive フォルダーを保存しました",
+    "drive_check": "テスト",
+    "drive_check_ok": "Drive フォルダーにアクセスできます（エピソードフォルダー {{count}} 件）",
+    "rclone_missing": "rclone が見つかりません。インストールして rclone config を実行し、Drive を追加してください。"
   }
 }

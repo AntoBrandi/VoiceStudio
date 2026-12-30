@@ -445,6 +445,11 @@ async def _write_output(audio_id: str, raw: bytes, format: str = "wav") -> str:
     return path
 
 
+def _write_bytes(path: str, data: bytes) -> None:
+    with open(path, "wb") as handle:
+        handle.write(data)
+
+
 # Extra seconds a tool waits past the backend's own budget, so the backend's
 # error (which says what ran out) reaches the agent instead of an empty
 # client-side timeout (#2040).
@@ -558,6 +563,14 @@ def _maybe_number(value):
         return float(value)
     except (TypeError, ValueError):
         return value
+
+
+def _maybe_int(value) -> int | None:
+    """A response-header integer (exact, unlike ``_maybe_number``), or None."""
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
 
 
 async def _speech_result(
@@ -793,7 +806,11 @@ def create_mcp_server(app=None):
         "VoiceStudio",
         instructions=(
             "AI-agent interface for VoiceStudio — voice cloning, "
-            "voice design, and video dubbing in 646 languages."
+            "voice design, and video dubbing in 646 languages. "
+            "To deliver audio files to the user, call list_voices to pick a "
+            "profile_id, then generate_speech_to_drive (it saves into the "
+            "user's Drive folder and returns only metadata); generate_speech "
+            "returns the audio itself and can be very large."
         ),
     )
     # Serve the Streamable-HTTP transport at the app root so mounting the whole
@@ -921,46 +938,25 @@ def create_mcp_server(app=None):
                 pass
         return None
 
-    @mcp.tool()
-    async def generate_speech(
+    async def _render(
         text: str,
-        language: str | None = None,
-        profile_id: str | None = None,
-        instruct: str | None = None,
-        speed: float = 1.0,
-        steps: int = 16,
-        format: str = "wav",
-    ) -> str:
-        """Generate speech audio from text.
+        language: str | None,
+        profile_id: str | None,
+        instruct: str | None,
+        speed: float,
+        steps: int,
+        emotion: str | None = None,
+        engine: str | None = None,
+        seed: int | None = None,
+    ):
+        """One /generate call with this client's voice binding applied.
 
-        Args:
-            text: The text to synthesize into speech.
-            language: Target ISO language code or "Auto"; 646 languages are
-                supported. Omit it to use the saved voice language. Passing
-                "Auto" explicitly overrides that saved choice.
-            profile_id: ID of a saved voice profile to clone. Omit to use this
-                agent's bound voice (Settings → MCP), else the default voice.
-            instruct: Style instruction (e.g. 'whisper', 'excited', 'narrator').
-            speed: Speech speed multiplier (0.5–2.0, default 1.0).
-            steps: Diffusion steps (8=fast/draft, 16=balanced, 32=quality).
-            format: File and URL format: wav (default), ogg or opus. Both
-                ogg and opus carry Opus in Ogg; requires files/both mode and ffmpeg.
+        ``seed`` goes out as ``take_seed``: on a design profile the backend
+        reads a new ``seed`` as a request for a different voice, and an agent
+        asking for another take means the same voice.
 
-        Returns:
-            JSON with audio_id, generation_time_s, audio_duration_s and the
-            audio shaped by OMNIVOICE_MCP_OUTPUT_MODE: base64 WAV data
-            ('resources', the default), a URL plus an optional file ('files'),
-            or both ('both'). Prefer 'files' for LLM agents.
+        Returns ``(response, audio_id, gen_time, duration, profile_id)``.
         """
-        if format not in _SPEECH_FORMATS:
-            raise ValueError(f"unsupported speech format {format!r}; choose wav, ogg or opus")
-        if format != "wav" and _output_mode() == "resources":
-            raise ValueError("Ogg/Opus output requires MCP files or both output mode")
-        if format != "wav" and _base_path() is not None:
-            from services.ffmpeg_utils import find_ffmpeg
-            import asyncio
-            if not await asyncio.to_thread(find_ffmpeg):
-                raise RuntimeError("Ogg/Opus file output requires local ffmpeg; install it or set FFMPEG_PATH")
         # Per-agent voice binding (Wave 2.2): explicit arg wins; otherwise
         # resolve this client's bound profile.
         client_id = _current_client_id()
@@ -983,6 +979,12 @@ def create_mcp_server(app=None):
             form["profile_id"] = profile_id
         if instruct:
             form["instruct"] = instruct
+        if emotion and emotion.strip():
+            form["emotion"] = emotion.strip()
+        if engine and engine.strip():
+            form["engine"] = engine.strip()
+        if seed is not None:
+            form["take_seed"] = str(seed)
 
         r = await _api_post_form(
             "/generate", data=form, timeout=_post_timeout_s("generate", text)
@@ -991,6 +993,63 @@ def create_mcp_server(app=None):
         audio_id = r.headers.get("X-Audio-Id", "unknown")
         gen_time = _maybe_number(r.headers.get("X-Gen-Time", "?"))
         duration = _maybe_number(r.headers.get("X-Audio-Duration", "?"))
+        return r, audio_id, gen_time, duration, profile_id
+
+    @mcp.tool()
+    async def generate_speech(
+        text: str,
+        language: str | None = None,
+        profile_id: str | None = None,
+        instruct: str | None = None,
+        speed: float = 1.0,
+        steps: int = 16,
+        format: str = "wav",
+        emotion: str | None = None,
+        engine: str | None = None,
+        seed: int | None = None,
+    ) -> str:
+        """Generate speech audio from text.
+
+        Args:
+            text: The text to synthesize into speech.
+            language: Target ISO language code or "Auto"; 646 languages are
+                supported. Omit it to use the saved voice language. Passing
+                "Auto" explicitly overrides that saved choice.
+            profile_id: ID of a saved voice profile to clone. Omit to use this
+                agent's bound voice (Settings → MCP), else the default voice.
+            instruct: Style instruction (e.g. 'whisper', 'excited', 'narrator').
+                On a saved design voice this creates a different voice; use
+                ``emotion`` to direct how the saved voice says the line.
+            speed: Speech speed multiplier (0.5–2.0, default 1.0).
+            steps: Diffusion steps (8=fast/draft, 16=balanced, 32=quality).
+            format: File and URL format: wav (default), ogg or opus. Both
+                ogg and opus carry Opus in Ogg; requires files/both mode and ffmpeg.
+            emotion: How to deliver this line, in a few words (e.g. 'scared,
+                then relieved'); the voice stays the same. Honoured by voxcpm2,
+                cosyvoice and indextts2; other engines ignore it.
+            engine: TTS engine id for this call (e.g. 'voxcpm2'). Omit to use
+                the engine active in VoiceStudio.
+            seed: Another take of the same voice: change it to vary the
+                delivery, repeat it to reproduce a take.
+
+        Returns:
+            JSON with audio_id, generation_time_s, audio_duration_s and the
+            audio shaped by OMNIVOICE_MCP_OUTPUT_MODE: base64 WAV data
+            ('resources', the default), a URL plus an optional file ('files'),
+            or both ('both'). Prefer 'files' for LLM agents.
+        """
+        if format not in _SPEECH_FORMATS:
+            raise ValueError(f"unsupported speech format {format!r}; choose wav, ogg or opus")
+        if format != "wav" and _output_mode() == "resources":
+            raise ValueError("Ogg/Opus output requires MCP files or both output mode")
+        if format != "wav" and _base_path() is not None:
+            from services.ffmpeg_utils import find_ffmpeg
+            import asyncio
+            if not await asyncio.to_thread(find_ffmpeg):
+                raise RuntimeError("Ogg/Opus file output requires local ffmpeg; install it or set FFMPEG_PATH")
+        r, audio_id, gen_time, duration, _ = await _render(
+            text, language, profile_id, instruct, speed, steps, emotion, engine, seed
+        )
         if format != "wav":
             if not _SAFE_AUDIO_ID.fullmatch(audio_id):
                 raise ValueError("backend returned an invalid X-Audio-Id header")
@@ -1004,6 +1063,131 @@ def create_mcp_server(app=None):
         return json.dumps(await _speech_result(
             audio_id, gen_time, duration, r.content, _api_base(), format
         ))
+
+    @mcp.tool()
+    async def generate_speech_to_drive(
+        text: str,
+        episode: str,
+        filename: str,
+        profile_id: str | None = None,
+        language: str | None = None,
+        instruct: str | None = None,
+        speed: float = 1.0,
+        steps: int = 32,
+        format: str = "wav",
+        overwrite: bool = False,
+        emotion: str | None = None,
+        engine: str | None = None,
+        seed: int | None = None,
+    ) -> str:
+        """Generate speech and save it straight into the user's Drive folder.
+
+        The file lands at <Drive root>/<episode>/<filename>. The Drive root is
+        set by the user in VoiceStudio Settings → Claude connector; tools can
+        only pick the episode folder and file name inside it. No audio is
+        returned inline, so this is the tool to use for deliverables.
+
+        Args:
+            text: The exact line to speak.
+            episode: Folder under the Drive root, e.g. "EP-012". Created on
+                first upload. Letters, digits, spaces, "_", "-", ".", "(", ")"
+                or "+"; no "/".
+            filename: File name, e.g. "03_antonio_hook". The extension for
+                ``format`` is added when missing.
+            profile_id: Saved voice profile (see list_voices). Omit to use
+                the voice bound to this agent in Settings → MCP.
+            language: ISO language code or "Auto"; omit for the voice's own.
+            instruct: Style instruction (e.g. 'excited', 'whisper'). On a
+                saved design voice this creates a different voice; use
+                ``emotion`` to direct how the saved voice says the line.
+            speed: Speech speed multiplier (0.5–2.0).
+            steps: Diffusion steps (8 draft, 16 balanced, 32 quality; default 32).
+            format: wav (default), ogg or opus (Opus in Ogg).
+            overwrite: Replace an existing file with the same name. Without
+                it, an existing file is an error, so retries never clobber a
+                take the user kept.
+            emotion: How to deliver this line, in a few words (e.g. 'scared,
+                then relieved'); the voice stays the same. Honoured by voxcpm2,
+                cosyvoice and indextts2; other engines ignore it.
+            engine: TTS engine id for this call (e.g. 'voxcpm2'). Omit to use
+                the engine active in VoiceStudio.
+            seed: Another take of the same voice: change it to vary the
+                delivery, repeat it to reproduce a take.
+
+        Returns:
+            JSON with drive_path, episode, filename, format, size_bytes,
+            audio_duration_s, generation_time_s, audio_id, profile_id and
+            the seed used.
+        """
+        from services import drive_upload
+
+        if format not in _SPEECH_FORMATS:
+            raise ValueError(f"unsupported speech format {format!r}; choose wav, ogg or opus")
+        episode = drive_upload.safe_segment(episode, "episode")
+        stem = filename.strip() if isinstance(filename, str) else ""
+        suffix = f".{format}"
+        if "." in stem and stem.rsplit(".", 1)[1].lower() in _SPEECH_FORMATS:
+            if not stem.lower().endswith(suffix):
+                raise ValueError(f"filename {stem!r} does not match format {format!r}")
+        else:
+            stem += suffix
+        filename = drive_upload.safe_segment(stem, "filename")
+        # Fail before spending GPU time when delivery cannot work.
+        drive_upload.require_ready()
+
+        r, audio_id, gen_time, duration, used_profile = await _render(
+            text, language, profile_id, instruct, speed, steps, emotion, engine, seed
+        )
+        raw = r.content
+        if format != "wav":
+            if not _SAFE_AUDIO_ID.fullmatch(audio_id):
+                raise ValueError("backend returned an invalid X-Audio-Id header")
+            async with _client(300) as c:
+                encoded = await c.get(f"/audio/{audio_id}.{format}")
+                _raise_for_backend_status(encoded)
+                raw = encoded.content
+
+        import asyncio
+        import tempfile
+
+        with tempfile.TemporaryDirectory(prefix="voicestudio-drive-") as tmp:
+            local = os.path.join(tmp, filename)
+            await asyncio.to_thread(_write_bytes, local, raw)
+            try:
+                result = await drive_upload.upload(local, episode, filename, overwrite=overwrite)
+            except drive_upload.DriveError as exc:
+                raise RuntimeError(f"{exc} The render is kept in VoiceStudio history as {audio_id}.") from exc
+        result.update({
+            "format": format,
+            "size_bytes": len(raw),
+            "audio_duration_s": duration,
+            "generation_time_s": gen_time,
+            "audio_id": audio_id,
+            "profile_id": used_profile,
+            "seed": _maybe_int(r.headers.get("X-Seed")),
+        })
+        return json.dumps(result)
+
+    @mcp.tool()
+    async def list_drive_audio(episode: str | None = None) -> str:
+        """List what is already in the user's Drive audio folder.
+
+        Args:
+            episode: An episode folder (e.g. "EP-012") to list its files.
+                Omit to list the episode folders under the Drive root.
+
+        Returns:
+            JSON with drive_root and entries: name and modified time, plus
+            size_bytes for files. A folder that does not exist yet is empty.
+        """
+        from services import drive_upload
+
+        entries = await drive_upload.list_entries(episode)
+        return json.dumps({
+            "drive_root": drive_upload.configured_root(),
+            "episode": episode,
+            "entries": entries,
+        })
 
     @mcp.tool()
     async def list_voices() -> str:
@@ -1302,6 +1486,9 @@ def mount_mcp(app) -> bool:
         # Network Sharing can safely admit this machine's LAN Host headers
         # while its PIN gate is active, then remove them again on disable.
         app.state.mcp_transport_security = mcp.settings.transport_security
+        # The Claude connector's loopback listener serves this same app behind
+        # its secret path (services.claude_connector).
+        app.state.mcp_asgi_app = mcp_app
         app.mount("/mcp", mcp_app)
         # The mount only matches "/mcp/..."; a bare "/mcp" would fall through
         # to the SPA StaticFiles mount at "/" (405 on POST) or, without a

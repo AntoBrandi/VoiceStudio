@@ -4307,5 +4307,32 @@
     "unavailable": "Laporan otomatis tidak tersedia atau dinonaktifkan untuk aplikasi ini.",
     "managed": "Kelola pilihan ini di aplikasi desktop yang terhubung ke browser ini.",
     "save_failed": "Pilihan ini tidak dapat disimpan. Silakan coba lagi."
+  },
+  "connector": {
+    "title": "Konektor Claude",
+    "enable_title": "Hubungkan Claude di web",
+    "enable_help": "Memungkinkan Claude di claude.ai memakai alat suara VoiceStudio selama komputer ini menyala. Hanya alat MCP yang dipublikasikan, di balik tautan rahasia, melalui Tailscale Funnel.",
+    "enable": "Aktifkan",
+    "disable": "Matikan",
+    "retry": "Coba lagi",
+    "working": "Memproses…",
+    "live": "Aktif",
+    "copy": "Salin tautan",
+    "copied": "Tautan disalin",
+    "rotate": "Tautan rahasia baru",
+    "rotated": "Tautan baru dibuat. Ganti yang lama di claude.ai.",
+    "url_hint": "Di claude.ai, buka Pengaturan → Konektor → Tambah konektor kustom lalu tempel tautan ini. Siapa pun yang memiliki tautan dapat memakai suara Anda; buat tautan baru jika bocor.",
+    "tailscale_needed": "Memerlukan Tailscale yang berjalan dan sudah masuk, dengan Funnel diizinkan untuk komputer ini.",
+    "tailscale_install": "Pasang Tailscale",
+    "open_approval": "Buka persetujuan Tailscale",
+    "no_public_url": "Berjalan secara lokal, tetapi belum ada tautan publik.",
+    "drive_title": "Folder Drive untuk audio",
+    "drive_help": "Claude menyimpan audio yang dihasilkan di sini, satu folder per episode. Masukkan remote rclone dan folder, mis. GDrive:Folder/Audio.",
+    "drive_from_env": "Diatur oleh OMNIVOICE_DRIVE_ROOT.",
+    "drive_save": "Simpan",
+    "drive_saved": "Folder Drive disimpan",
+    "drive_check": "Uji",
+    "drive_check_ok": "Folder Drive dapat dijangkau ({{count}} folder episode)",
+    "rclone_missing": "rclone tidak ditemukan. Pasang lalu jalankan rclone config untuk menambahkan Drive Anda."
   }
 }

@@ -1413,6 +1413,19 @@
       ],
       "title": "T Shift"
      },
+     "take_seed": {
+      "anyOf": [
+       {
+        "maximum": 4294967295.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Take Seed"
+     },
      "text": {
       "title": "Text",
       "type": "string"
@@ -5638,6 +5651,24 @@
     "title": "_DiagnosticsBody",
     "type": "object"
    },
+   "_DriveBody": {
+    "properties": {
+     "drive_root": {
+      "anyOf": [
+       {
+        "maxLength": 470,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Drive Root"
+     }
+    },
+    "title": "_DriveBody",
+    "type": "object"
+   },
    "_GgufResidentBody": {
     "properties": {
      "enabled": {
@@ -7085,6 +7116,140 @@
     "summary": "Use Choices Of",
     "tags": [
      "cloud-sync"
+    ]
+   }
+  },
+  "/api/connector/disable": {
+   "post": {
+    "operationId": "connector_disable_api_connector_disable_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Connector Disable",
+    "tags": [
+     "claude-connector"
+    ]
+   }
+  },
+  "/api/connector/drive": {
+   "put": {
+    "operationId": "connector_drive_api_connector_drive_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/_DriveBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Connector Drive",
+    "tags": [
+     "claude-connector"
+    ]
+   }
+  },
+  "/api/connector/drive/check": {
+   "post": {
+    "operationId": "connector_drive_check_api_connector_drive_check_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Connector Drive Check",
+    "tags": [
+     "claude-connector"
+    ]
+   }
+  },
+  "/api/connector/enable": {
+   "post": {
+    "operationId": "connector_enable_api_connector_enable_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Connector Enable",
+    "tags": [
+     "claude-connector"
+    ]
+   }
+  },
+  "/api/connector/rotate": {
+   "post": {
+    "operationId": "connector_rotate_api_connector_rotate_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Connector Rotate",
+    "tags": [
+     "claude-connector"
+    ]
+   }
+  },
+  "/api/connector/state": {
+   "get": {
+    "operationId": "connector_state_api_connector_state_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Connector State",
+    "tags": [
+     "claude-connector"
     ]
    }
   },

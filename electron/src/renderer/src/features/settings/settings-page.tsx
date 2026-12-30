@@ -113,6 +113,7 @@ const extraSettings = [
       'sharing.title',
       'sharing.local_network',
       'sharing.tailscale_title',
+      'connector.title',
       'settings.remote_backend_title',
     ],
   },

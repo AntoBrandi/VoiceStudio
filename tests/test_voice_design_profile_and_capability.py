@@ -296,3 +296,39 @@ def test_an_edited_design_reaches_the_engine_and_is_not_filed_under_the_profile(
             "SELECT instruct FROM generation_history WHERE profile_id=?", (pid,)
         ).fetchall()
     assert [t["instruct"] for t in takes] == ["male, low pitch"]
+
+
+def test_take_seed_and_emotion_keep_the_saved_design_voice(client, monkeypatch, profiles):
+    """A retake with a direction is the same voice; a new ``seed`` is not."""
+    from core.db import db_conn
+
+    fake = _engine(True, "fake-directed")
+    fake.instruct_directs_delivery = True
+    monkeypatch.setitem(_tts()._REGISTRY, fake.id, fake)
+    pid = profiles("design", sample=True)
+    base = {"text": "Hello", "engine": fake.id, "profile_id": pid}
+
+    for take in ("7", "8"):
+        res = client.post("/generate", data={**base, "take_seed": take, "emotion": "scared"})
+        assert res.status_code == 200, res.text
+        assert res.headers["X-Seed"] == take
+        assert fake.calls[-1].get("ref_audio")
+        assert fake.calls[-1].get("instruct") == "male, low pitch, scared"
+
+    # Without it, the profile's own seed still drives the take.
+    assert client.post("/generate", data=base).headers["X-Seed"] == "42"
+
+    # The contrast that makes take_seed necessary.
+    redesigned = client.post("/generate", data={**base, "seed": "7"})
+    assert redesigned.status_code == 200, redesigned.text
+    assert not fake.calls[-1].get("ref_audio")
+
+    with db_conn() as conn:
+        takes = conn.execute(
+            "SELECT seed FROM generation_history WHERE profile_id=?", (pid,)
+        ).fetchall()
+    assert sorted(t["seed"] for t in takes) == [7, 8, 42]
+
+
+def test_take_seed_out_of_range_is_refused(client):
+    assert client.post("/generate", data={"text": "Hello", "take_seed": "-1"}).status_code == 422
