@@ -4307,5 +4307,32 @@
     "unavailable": "此應用程式的自動回報無法使用或已停用。",
     "managed": "請在與此瀏覽器連線的桌面應用程式中管理此選項。",
     "save_failed": "無法儲存此選擇，請再試一次。"
+  },
+  "connector": {
+    "title": "Claude 連接器",
+    "enable_title": "連接網頁版 Claude",
+    "enable_help": "在這台電腦開機時，讓 claude.ai 上的 Claude 使用 VoiceStudio 的語音工具。只發布 MCP 工具，置於秘密連結之後，透過 Tailscale Funnel 公開。",
+    "enable": "開啟",
+    "disable": "關閉",
+    "retry": "重試",
+    "working": "處理中…",
+    "live": "執行中",
+    "copy": "複製連結",
+    "copied": "已複製連結",
+    "rotate": "新的秘密連結",
+    "rotated": "已建立新連結。請在 claude.ai 中取代舊連結。",
+    "url_hint": "在 claude.ai 中開啟 設定 → 連接器 → 新增自訂連接器，然後貼上此連結。任何擁有此連結的人都能使用你的聲音；若外洩，請建立新連結。",
+    "tailscale_needed": "需要 Tailscale 正在執行並已登入，且此電腦允許使用 Funnel。",
+    "tailscale_install": "安裝 Tailscale",
+    "open_approval": "開啟 Tailscale 授權",
+    "no_public_url": "已在本機執行，但還沒有公開連結。",
+    "drive_title": "音訊的 Drive 資料夾",
+    "drive_help": "Claude 會將產生的音訊儲存在這裡，每集一個資料夾。輸入 rclone 遠端和資料夾，例如 GDrive:Folder/Audio。",
+    "drive_from_env": "由 OMNIVOICE_DRIVE_ROOT 設定。",
+    "drive_save": "儲存",
+    "drive_saved": "已儲存 Drive 資料夾",
+    "drive_check": "測試",
+    "drive_check_ok": "可存取 Drive 資料夾（{{count}} 個劇集資料夾）",
+    "rclone_missing": "找不到 rclone。請安裝後執行 rclone config 以新增你的 Drive。"
   }
 }

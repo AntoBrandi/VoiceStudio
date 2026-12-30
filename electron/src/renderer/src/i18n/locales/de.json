@@ -4307,5 +4307,32 @@
     "unavailable": "Automatische Berichte sind für diese App nicht verfügbar oder deaktiviert.",
     "managed": "Verwalte diese Auswahl in der Desktop-App, die mit diesem Browser verbunden ist.",
     "save_failed": "Diese Auswahl konnte nicht gespeichert werden. Bitte versuche es erneut."
+  },
+  "connector": {
+    "title": "Claude-Connector",
+    "enable_title": "Claude im Web verbinden",
+    "enable_help": "Lässt Claude auf claude.ai die Sprachwerkzeuge von VoiceStudio nutzen, solange dieser Computer läuft. Nur die MCP-Werkzeuge werden hinter einem geheimen Link über Tailscale Funnel veröffentlicht.",
+    "enable": "Einschalten",
+    "disable": "Ausschalten",
+    "retry": "Erneut versuchen",
+    "working": "Wird ausgeführt…",
+    "live": "Aktiv",
+    "copy": "Link kopieren",
+    "copied": "Link kopiert",
+    "rotate": "Neuer geheimer Link",
+    "rotated": "Neuer Link erstellt. Ersetze den alten in claude.ai.",
+    "url_hint": "Öffne in claude.ai Einstellungen → Connectors → Benutzerdefinierten Connector hinzufügen und füge diesen Link ein. Jeder mit dem Link kann deine Stimmen nutzen; erstelle einen neuen Link, falls er bekannt wird.",
+    "tailscale_needed": "Erfordert ein laufendes, angemeldetes Tailscale, bei dem Funnel für diesen Computer erlaubt ist.",
+    "tailscale_install": "Tailscale installieren",
+    "open_approval": "Tailscale-Freigabe öffnen",
+    "no_public_url": "Läuft lokal, aber es gibt noch keinen öffentlichen Link.",
+    "drive_title": "Drive-Ordner für Audio",
+    "drive_help": "Claude speichert erzeugtes Audio hier, ein Ordner pro Episode. Gib ein rclone-Remote und einen Ordner an, z. B. GDrive:Folder/Audio.",
+    "drive_from_env": "Durch OMNIVOICE_DRIVE_ROOT festgelegt.",
+    "drive_save": "Speichern",
+    "drive_saved": "Drive-Ordner gespeichert",
+    "drive_check": "Testen",
+    "drive_check_ok": "Drive-Ordner erreichbar ({{count}} Episodenordner)",
+    "rclone_missing": "rclone wurde nicht gefunden. Installiere es und führe rclone config aus, um dein Drive hinzuzufügen."
   }
 }

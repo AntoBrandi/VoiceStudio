@@ -4307,5 +4307,32 @@
     "unavailable": "Automatiska rapporter är inte tillgängliga eller är avstängda för den här appen.",
     "managed": "Hantera det här valet i datorappen som är ansluten till den här webbläsaren.",
     "save_failed": "Det gick inte att spara valet. Försök igen."
+  },
+  "connector": {
+    "title": "Claude-anslutning",
+    "enable_title": "Anslut Claude på webben",
+    "enable_help": "Låter Claude på claude.ai använda VoiceStudios röstverktyg medan den här datorn är på. Bara MCP-verktygen publiceras, bakom en hemlig länk, via Tailscale Funnel.",
+    "enable": "Slå på",
+    "disable": "Stäng av",
+    "retry": "Försök igen",
+    "working": "Arbetar…",
+    "live": "Aktiv",
+    "copy": "Kopiera länk",
+    "copied": "Länken kopierad",
+    "rotate": "Ny hemlig länk",
+    "rotated": "Ny länk skapad. Ersätt den gamla i claude.ai.",
+    "url_hint": "Öppna Inställningar → Anslutningar → Lägg till anpassad anslutning i claude.ai och klistra in länken. Alla med länken kan använda dina röster; skapa en ny länk om den läcker.",
+    "tailscale_needed": "Kräver att Tailscale körs och är inloggat, med Funnel tillåtet för den här datorn.",
+    "tailscale_install": "Installera Tailscale",
+    "open_approval": "Öppna Tailscale-godkännande",
+    "no_public_url": "Körs lokalt, men det finns ingen offentlig länk än.",
+    "drive_title": "Drive-mapp för ljud",
+    "drive_help": "Claude sparar genererat ljud här, en mapp per avsnitt. Ange en rclone-remote och mapp, t.ex. GDrive:Folder/Audio.",
+    "drive_from_env": "Anges av OMNIVOICE_DRIVE_ROOT.",
+    "drive_save": "Spara",
+    "drive_saved": "Drive-mappen sparad",
+    "drive_check": "Testa",
+    "drive_check_ok": "Drive-mappen nåbar ({{count}} avsnittsmappar)",
+    "rclone_missing": "rclone hittades inte. Installera det och kör rclone config för att lägga till din Drive."
   }
 }

@@ -830,6 +830,7 @@ def _phase_a_build_inner() -> None:
     from api.routers import telephony_twilio as _telephony_twilio_router  # noqa: E402
     from api.routers import calls as _calls_router  # noqa: E402
     from api.routers import cloud_sync as _cloud_sync_router  # noqa: E402
+    from api.routers import claude_connector as _claude_connector_router  # noqa: E402
     _router_modules.extend([
         system, profiles, profile_images, exports, generation, voice_convert, sfx, dub_core, dub_generate,
         dub_export, dub_translate, projects, glossary, engines, tools,
@@ -839,6 +840,7 @@ def _phase_a_build_inner() -> None:
         audiobook, longform_jobs, pronunciation, settings_router,
         media_tools_router, auth_router, _mcp_bindings_router,
         _telephony_twilio_router, _calls_router, _cloud_sync_router,
+        _claude_connector_router,
     ])
     # Download-acceleration state, once, for triage-from-logs (FDL-03).
     try:
@@ -1277,6 +1279,14 @@ async def _phase_b(app: FastAPI) -> None:
         await start_gateway_if_enabled()
     except Exception:
         logger.exception("Telephony gateway startup failed (continuing without it)")
+    # Claude connector (opt-in): its loopback MCP listener and Tailscale
+    # Funnel resume only when the user left the connector enabled.
+    if mcp_mounted:
+        try:
+            from services import claude_connector
+            await claude_connector.resume_if_enabled(app)
+        except Exception:
+            logger.exception("Claude connector startup failed (continuing without it)")
 
 
 def _start_analytics_lifecycle(app: FastAPI, crash_record) -> None:
@@ -1499,6 +1509,11 @@ async def _application_lifespan(app: FastAPI):
         await telephony_gateway.stop()
     except Exception:
         logger.exception("Telephony gateway shutdown failed")
+    try:
+        from services import claude_connector
+        await claude_connector.shutdown()
+    except Exception:
+        logger.exception("Claude connector shutdown failed")
     logger.info("Shutdown: cleaning up…")
     # Flip model_manager into shutdown mode, so a model load in flight (or
     # still queued) on a GPU-pool thread classifies executor rejections as a

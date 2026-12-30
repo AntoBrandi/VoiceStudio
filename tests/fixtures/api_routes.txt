@@ -30,6 +30,7 @@ GET /api/cloud-sync/devices
 GET /api/cloud-sync/local
 GET /api/cloud-sync/local/keys
 GET /api/cloud-sync/status
+GET /api/connector/state
 GET /api/integrations/twilio/state
 GET /api/mcp/bindings
 GET /api/settings/analytics
@@ -209,6 +210,10 @@ POST /api/cloud-sync/run
 POST /api/cloud-sync/start
 POST /api/cloud-sync/stop
 POST /api/cloud-sync/use-choices-of/{device_id}
+POST /api/connector/disable
+POST /api/connector/drive/check
+POST /api/connector/enable
+POST /api/connector/rotate
 POST /api/integrations/twilio/test
 POST /api/settings/analytics/event
 POST /api/settings/asr-openai-compat/test
@@ -348,6 +353,7 @@ POST /watermark/detect
 POST /watermark/settings
 PUT /api/cloud-sync/choices
 PUT /api/cloud-sync/local
+PUT /api/connector/drive
 PUT /api/integrations/twilio/config
 PUT /api/mcp/bindings
 PUT /api/settings/analytics

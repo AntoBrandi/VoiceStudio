@@ -722,6 +722,13 @@ test-only PR. Docker Hub overview edits still publish through the small
     reason, optional note and typed text, app version and model; no audio,
     account or device identifier (`mobile/contract/SPEC.md` → Reporting
     generated content; required by Google Play's AI-generated content policy).
+  - **Claude connector, only after the user turns it on** (fork, 2026-11-29):
+    the user's own Tailscale Funnel publishes the connector's loopback MCP
+    listener, and `generate_speech_to_drive` uploads renders with the user's
+    rclone to the Drive destination they set in Settings
+    (`backend/services/claude_connector.py`, `backend/services/drive_upload.py`,
+    `docs/claude-connector.md`). Off by default; nothing is published or
+    uploaded until both are configured.
   - Supermetry analytics only after a yes at the first-run consent prompt, asked before
     runtime setup on a fresh install so setup stage and failure code can be counted
     (`backend/core/analytics.py`, allowlisted content-free metadata).

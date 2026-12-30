@@ -4307,5 +4307,32 @@
     "unavailable": "Otomatik raporlar bu uygulama için kullanılamıyor veya devre dışı.",
     "managed": "Bu seçimi tarayıcıya bağlı masaüstü uygulamasından yönetin.",
     "save_failed": "Bu seçim kaydedilemedi. Lütfen tekrar deneyin."
+  },
+  "connector": {
+    "title": "Claude bağlayıcısı",
+    "enable_title": "Claude'u web'de bağla",
+    "enable_help": "Bu bilgisayar açıkken claude.ai üzerindeki Claude'un VoiceStudio ses araçlarını kullanmasını sağlar. Yalnızca MCP araçları, gizli bir bağlantının arkasında, Tailscale Funnel ile yayınlanır.",
+    "enable": "Aç",
+    "disable": "Kapat",
+    "retry": "Yeniden dene",
+    "working": "İşleniyor…",
+    "live": "Etkin",
+    "copy": "Bağlantıyı kopyala",
+    "copied": "Bağlantı kopyalandı",
+    "rotate": "Yeni gizli bağlantı",
+    "rotated": "Yeni bağlantı oluşturuldu. claude.ai içindeki eskisini değiştirin.",
+    "url_hint": "claude.ai'de Ayarlar → Bağlayıcılar → Özel bağlayıcı ekle'yi açın ve bu bağlantıyı yapıştırın. Bağlantıya sahip herkes seslerinizi kullanabilir; sızarsa yeni bağlantı oluşturun.",
+    "tailscale_needed": "Çalışan ve oturum açılmış Tailscale ile bu bilgisayar için Funnel izni gerekir.",
+    "tailscale_install": "Tailscale'i yükle",
+    "open_approval": "Tailscale onayını aç",
+    "no_public_url": "Yerelde çalışıyor ancak henüz herkese açık bağlantı yok.",
+    "drive_title": "Ses için Drive klasörü",
+    "drive_help": "Claude üretilen sesi buraya, her bölüm için bir klasöre kaydeder. Bir rclone remote ve klasör girin, ör. GDrive:Folder/Audio.",
+    "drive_from_env": "OMNIVOICE_DRIVE_ROOT ile ayarlandı.",
+    "drive_save": "Kaydet",
+    "drive_saved": "Drive klasörü kaydedildi",
+    "drive_check": "Test et",
+    "drive_check_ok": "Drive klasörüne erişilebiliyor ({{count}} bölüm klasörü)",
+    "rclone_missing": "rclone bulunamadı. Yükleyin ve Drive'ınızı eklemek için rclone config çalıştırın."
   }
 }

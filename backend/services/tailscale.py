@@ -12,6 +12,7 @@ Enable and Disable only touch handlers that proxy to this backend; other apps'
 serve config on the same machine is never overwritten or reset.
 """
 import json
+import re
 import logging
 import shutil
 import subprocess
@@ -259,4 +260,131 @@ def serve_disable(port: int | None = None) -> dict:
         if not _run(args)["ok"]:
             logger.warning("Tailscale sharing could not be disabled on port %s", serve_port)
             return failed
+    return {"ok": True}
+
+
+# ── Funnel (public HTTPS) for the Claude connector listener ─────────────────
+#
+# Funnel publishes a local port on the public internet over HTTPS, which is
+# what a claude.ai custom connector needs: Anthropic's servers make the MCP
+# calls, not the user's browser. It is only ever pointed at the connector's
+# own loopback listener (services.claude_connector), never at the main
+# backend port, and only on a Funnel port where no other app is served, so
+# another app's tailnet-only share can never become public through us.
+
+FUNNEL_PORTS = (443, 8443, 10000)
+_FUNNEL_DOCS = "https://tailscale.com/kb/1223/funnel"
+_ACTION_URL = re.compile(r"https://login\.tailscale\.com/\S+")
+
+
+def _funnel_handler_ports(config: dict, target_port: int) -> list[int]:
+    return sorted({p for p, _, h in _web_handlers(config) if _is_our_proxy(h.get("Proxy"), target_port)})
+
+
+def _funnel_allowed(config: dict, port: int) -> bool:
+    allowed = config.get("AllowFunnel") or {}
+    if not isinstance(allowed, dict):
+        return False
+    return any(
+        value is True and str(key).rsplit(":", 1)[-1] == str(port) for key, value in allowed.items()
+    )
+
+
+def _funnel_run(args) -> dict:
+    """Run a funnel command, surfacing the console link Tailscale may print.
+
+    When Funnel or HTTPS certificates are not yet enabled for the tailnet the
+    CLI prints a login.tailscale.com link and waits for the user to approve;
+    the link is returned as ``action_url`` so Settings can open it.
+    """
+    try:
+        r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20)
+        output = f"{r.stdout or ''}\n{r.stderr or ''}"
+        if r.returncode == 0:
+            return {"ok": True}
+    except subprocess.TimeoutExpired as exc:
+        output = "\n".join(
+            part.decode("utf-8", "replace") if isinstance(part, bytes) else (part or "")
+            for part in (exc.stdout, exc.stderr)
+        )
+    except Exception:
+        logger.exception("Tailscale funnel command failed")
+        return {"ok": False, "error": "tailscale funnel could not be run"}
+    logger.error("Tailscale funnel command failed: %.2000r", output.strip())
+    link = _ACTION_URL.search(output)
+    lowered = output.lower()
+    if link:
+        return {
+            "ok": False,
+            "error": "Tailscale needs your approval to turn on Funnel (or HTTPS) for this machine. "
+                     "Open the link, approve, then enable the connector again.",
+            "action_url": link.group(0).rstrip(".,)"),
+        }
+    if "access denied" in lowered or "permission" in lowered or "operator" in lowered:
+        return {
+            "ok": False,
+            "error": "Tailscale refused the change. Run `sudo tailscale set --operator=$USER` once, then retry.",
+        }
+    return {
+        "ok": False,
+        "error": f"tailscale funnel failed. Check that Funnel is allowed for this machine ({_FUNNEL_DOCS}).",
+    }
+
+
+def funnel_status(target_port: int) -> dict:
+    """Whether a Funnel currently publishes ``target_port``, and its base URL."""
+    out = {"active": False, "url": "", "port": None}
+    cli = _cli()
+    if not cli:
+        return out
+    config = _serve_config(cli)
+    if not config:
+        return out
+    dns = status().get("magic_dns_name", "")
+    for port in _funnel_handler_ports(config, target_port):
+        if _funnel_allowed(config, port):
+            return {"active": True, "url": _url("https", dns, port), "port": port}
+    return out
+
+
+def funnel_enable(target_port: int) -> dict:
+    """Publish ``http://127.0.0.1:<target_port>`` with Tailscale Funnel."""
+    cli = _cli()
+    if not cli:
+        return {"ok": False, "error": "Tailscale CLI not found. Install Tailscale and sign in first."}
+    st = status()
+    if not st.get("running"):
+        return {"ok": False, "error": "Tailscale is installed but not running. Run `tailscale up`, then retry."}
+    dns = st.get("magic_dns_name", "")
+    if not dns:
+        return {"ok": False, "error": f"MagicDNS is off for your tailnet; turn it on ({_ADMIN_DNS})."}
+    config = _serve_config(cli)
+    if config is None:
+        return {"ok": False, "error": "Could not read the Tailscale serve config; nothing was changed."}
+    port = next(
+        (p for p in FUNNEL_PORTS if _port_owner(config, p, target_port) in ("free", "ours")), None
+    )
+    if port is None:
+        return {
+            "ok": False,
+            "error": "Every Funnel port (443, 8443, 10000) already serves another app on this machine; "
+                     "VoiceStudio left them unchanged.",
+        }
+    result = _funnel_run([cli, "funnel", "--bg", f"--https={port}", f"http://127.0.0.1:{target_port}"])
+    if not result["ok"]:
+        return result
+    return {"ok": True, "url": _url("https", dns, port), "port": port}
+
+
+def funnel_disable(target_port: int) -> dict:
+    """Withdraw every Funnel/serve handler that proxies to ``target_port``."""
+    cli = _cli()
+    if not cli:
+        return {"ok": True}
+    config = _serve_config(cli)
+    if config is None:
+        return {"ok": False, "error": "Could not read the Tailscale serve config; the Funnel may still be on."}
+    for port in _funnel_handler_ports(config, target_port):
+        if not _funnel_run([cli, "funnel", f"--https={port}", "off"])["ok"]:
+            return {"ok": False, "error": f"The Tailscale Funnel on port {port} could not be turned off."}
     return {"ok": True}

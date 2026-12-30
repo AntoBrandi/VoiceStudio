@@ -4309,5 +4309,32 @@
     "unavailable": "Les rapports automatiques sont indisponibles ou désactivés pour cette application.",
     "managed": "Gérez ce choix dans l’application de bureau connectée à ce navigateur.",
     "save_failed": "Impossible d’enregistrer ce choix. Veuillez réessayer."
+  },
+  "connector": {
+    "title": "Connecteur Claude",
+    "enable_title": "Connecter Claude sur le web",
+    "enable_help": "Permet à Claude sur claude.ai d'utiliser les outils vocaux de VoiceStudio tant que cet ordinateur est allumé. Seuls les outils MCP sont publiés, derrière un lien secret, via Tailscale Funnel.",
+    "enable": "Activer",
+    "disable": "Désactiver",
+    "retry": "Réessayer",
+    "working": "En cours…",
+    "live": "Actif",
+    "copy": "Copier le lien",
+    "copied": "Lien copié",
+    "rotate": "Nouveau lien secret",
+    "rotated": "Nouveau lien créé. Remplacez l'ancien dans claude.ai.",
+    "url_hint": "Dans claude.ai, ouvrez Paramètres → Connecteurs → Ajouter un connecteur personnalisé et collez ce lien. Toute personne disposant du lien peut utiliser vos voix ; créez un nouveau lien s'il fuite.",
+    "tailscale_needed": "Nécessite Tailscale en marche et connecté, avec Funnel autorisé pour cet ordinateur.",
+    "tailscale_install": "Installer Tailscale",
+    "open_approval": "Ouvrir l'approbation Tailscale",
+    "no_public_url": "Fonctionne en local, mais aucun lien public pour l'instant.",
+    "drive_title": "Dossier Drive pour l'audio",
+    "drive_help": "Claude enregistre ici l'audio généré, un dossier par épisode. Saisissez un remote rclone et un dossier, par ex. GDrive:Folder/Audio.",
+    "drive_from_env": "Défini par OMNIVOICE_DRIVE_ROOT.",
+    "drive_save": "Enregistrer",
+    "drive_saved": "Dossier Drive enregistré",
+    "drive_check": "Tester",
+    "drive_check_ok": "Dossier Drive accessible ({{count}} dossiers d'épisodes)",
+    "rclone_missing": "rclone est introuvable. Installez-le et lancez rclone config pour ajouter votre Drive."
   }
 }

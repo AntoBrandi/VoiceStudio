@@ -4307,5 +4307,32 @@
     "unavailable": "Automatische rapporten zijn niet beschikbaar of uitgeschakeld voor deze app.",
     "managed": "Beheer deze keuze in de desktopapp die met deze browser is verbonden.",
     "save_failed": "Deze keuze kon niet worden opgeslagen. Probeer het opnieuw."
+  },
+  "connector": {
+    "title": "Claude-connector",
+    "enable_title": "Claude op het web verbinden",
+    "enable_help": "Laat Claude op claude.ai de spraaktools van VoiceStudio gebruiken zolang deze computer aan staat. Alleen de MCP-tools worden gepubliceerd, achter een geheime link, via Tailscale Funnel.",
+    "enable": "Inschakelen",
+    "disable": "Uitschakelen",
+    "retry": "Opnieuw proberen",
+    "working": "Bezig…",
+    "live": "Actief",
+    "copy": "Link kopiëren",
+    "copied": "Link gekopieerd",
+    "rotate": "Nieuwe geheime link",
+    "rotated": "Nieuwe link gemaakt. Vervang de oude in claude.ai.",
+    "url_hint": "Open in claude.ai Instellingen → Connectors → Aangepaste connector toevoegen en plak deze link. Iedereen met de link kan je stemmen gebruiken; maak een nieuwe link als hij uitlekt.",
+    "tailscale_needed": "Vereist dat Tailscale draait en is aangemeld, met Funnel toegestaan voor deze computer.",
+    "tailscale_install": "Tailscale installeren",
+    "open_approval": "Tailscale-goedkeuring openen",
+    "no_public_url": "Draait lokaal, maar er is nog geen openbare link.",
+    "drive_title": "Drive-map voor audio",
+    "drive_help": "Claude slaat gegenereerde audio hier op, één map per aflevering. Voer een rclone-remote en map in, bijv. GDrive:Folder/Audio.",
+    "drive_from_env": "Ingesteld door OMNIVOICE_DRIVE_ROOT.",
+    "drive_save": "Opslaan",
+    "drive_saved": "Drive-map opgeslagen",
+    "drive_check": "Testen",
+    "drive_check_ok": "Drive-map bereikbaar ({{count}} afleveringsmappen)",
+    "rclone_missing": "rclone niet gevonden. Installeer het en voer rclone config uit om je Drive toe te voegen."
   }
 }
